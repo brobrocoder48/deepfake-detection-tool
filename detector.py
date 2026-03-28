@@ -32,7 +32,7 @@ from transformers import AutoImageProcessor, AutoModelForImageClassification
 # 1. Vision Transformer classifier
 # ---------------------------------------------------------------------------
 
-MODEL_NAME = "umm-maybe/AI-image-detector"
+MODEL_NAME = "dima806/deepfake_vs_real_image_detection"
 
 _processor = None
 _model = None
@@ -42,7 +42,7 @@ def _load_model():
     """Lazy-load the ViT model and processor (downloads on first run)."""
     global _processor, _model
     if _processor is None or _model is None:
-        print("[*] Loading model (this may take a moment on first run) ...")
+        print(f"[*] Loading model {MODEL_NAME} (this may take a moment on first run) ...")
         _processor = AutoImageProcessor.from_pretrained(MODEL_NAME)
         _model = AutoModelForImageClassification.from_pretrained(MODEL_NAME)
         _model.eval()

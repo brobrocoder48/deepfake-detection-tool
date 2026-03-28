@@ -8,6 +8,22 @@ result visualizations.
 import gradio as gr
 from PIL import Image
 from detector import analyze_image
+import csv
+import time
+import os
+
+def log_feedback(current_verdict, is_correct):
+    if not current_verdict:
+        return ""
+    
+    file_exists = os.path.isfile("feedback.csv")
+    with open("feedback.csv", mode="a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(["Timestamp", "Prediction", "User Feedback"])
+        writer.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), current_verdict, "Correct" if is_correct else "Incorrect"])
+    return "✅ **Thank you for your feedback!** It helps us fine-tune the model."
+
 
 
 # ── Custom CSS ───────────────────────────────────────────────────────────────
@@ -214,7 +230,7 @@ def detect(image: Image.Image):
             Upload an image to get started
         </div>
         """
-        return placeholder, "", "", ""
+        return placeholder, "", "", "", gr.update(visible=False), gr.update(visible=False), "", ""
 
     result = analyze_image(image)
 
@@ -464,7 +480,7 @@ def detect(image: Image.Image):
     </div>
     """
 
-    return verdict_html, vit_html, freq_html, meta_html
+    return verdict_html, vit_html, freq_html, meta_html, gr.update(visible=True), gr.update(visible=True), "", result["verdict"]
 
 
 # ── Build the Gradio app ─────────────────────────────────────────────────────
@@ -505,12 +521,23 @@ with gr.Blocks(css=CUSTOM_CSS, theme=gr.themes.Base()) as demo:
             vit_out = gr.HTML()
             freq_out = gr.HTML()
             meta_out = gr.HTML()
+            
+            with gr.Column():
+                gr.Markdown("<h3 style='color:#cbd5e0; margin-bottom:8px;'>Was this prediction correct?</h3>")
+                with gr.Row():
+                    fb_up = gr.Button("👍 Yes, Correct", visible=False)
+                    fb_down = gr.Button("👎 No, Incorrect", visible=False)
+                fb_msg = gr.Markdown("")
+            current_verdict = gr.State("")
 
     btn.click(
         fn=detect,
         inputs=img_input,
-        outputs=[verdict_out, vit_out, freq_out, meta_out],
+        outputs=[verdict_out, vit_out, freq_out, meta_out, fb_up, fb_down, fb_msg, current_verdict],
     )
+    
+    fb_up.click(fn=lambda v: log_feedback(v, True), inputs=[current_verdict], outputs=[fb_msg])
+    fb_down.click(fn=lambda v: log_feedback(v, False), inputs=[current_verdict], outputs=[fb_msg])
 
     gr.HTML("""
     <p class='footer-text'>

@@ -224,15 +224,12 @@ def analyze_image(
     )
     combined = round(combined, 4)
 
-    if combined >= 0.65:
-        verdict = "🚨 LIKELY AI-GENERATED"
+    if combined > 0.50:
+        verdict = "🚨 AI-GENERATED"
         confidence = round(combined * 100, 1)
-    elif combined <= 0.35:
-        verdict = "✅ LIKELY REAL"
-        confidence = round((1 - combined) * 100, 1)
     else:
-        verdict = "⚠️ UNCERTAIN"
-        confidence = round((1 - abs(combined - 0.5) * 2) * 100, 1)
+        verdict = "✅ REAL PHOTOGRAPH"
+        confidence = round((1 - combined) * 100, 1)
 
     return {
         "vit_result": vit_result,
